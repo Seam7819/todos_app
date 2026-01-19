@@ -41,16 +41,27 @@ const initDB = async () => {
 initDB()
 
 app.get('/', (req: Request, res: Response) => {
-    res.send('Hello World!')
+    res.send('Next Level web development')
 })
 
-app.post('/', (req: Request, res: Response) => {
+// users create method
+app.post('/users',async (req: Request, res: Response) => {
     console.log(req.body);
+    const {name,email} = req.body;
 
-    res.status(201).json({
+    try{
+        const result = await pool.query(`INSERT INTO users(name,email) VALUES($1, $2) RETURNING *`,[name,email]);
+        res.status(201).json({
         success: true,
-        massage: "API WORKING SUCCESSFULLY"
+        massage: "Data Inserted Successfully",
+        data : result.rows[0]
     })
+    }catch(err: any){
+        res.status(500).json({
+            success: false,
+            massage : err.message
+        })
+    }
 })
 
 app.listen(port, () => {
